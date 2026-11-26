@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import axios from 'axios';
+import '../../admin/admin.css';
+
+const jakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-jakarta',
+});
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -41,5 +49,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function ManageLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <div className={`${jakartaSans.className} ${jakartaSans.variable} admin-font-root`}>
+      {children}
+    </div>
+  );
 }

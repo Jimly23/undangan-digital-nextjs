@@ -5,8 +5,23 @@ const BASE_URL = `${API_URL}/undangan`;
 const INVITATION_URL = `${API_URL}/invitation`;
 
 export const api = {
+  // Admin Auth APIs
+  adminLogin: (data: { email: string; password: string }) => axios.post(`${API_URL}/admin/login`, data),
+  adminMe: (token: string) => axios.get(`${API_URL}/admin/me`, {
+    headers: { Authorization: `Bearer ${token}` }
+  }),
+  adminLogout: (token: string) => axios.post(`${API_URL}/admin/logout`, {}, {
+    headers: { Authorization: `Bearer ${token}` }
+  }),
+
   getUndangan: () => axios.get(`${BASE_URL}?t=${new Date().getTime()}`),
-  getUndanganBySlug: (slug: string) => axios.get(`${INVITATION_URL}/${slug}?t=${new Date().getTime()}`),
+  getUndanganBySlug: (slug: string, guestName?: string) => {
+    const params = new URLSearchParams({ t: String(Date.now()) });
+    if (guestName && guestName.trim()) {
+      params.set('guest', guestName.trim());
+    }
+    return axios.get(`${INVITATION_URL}/${slug}?${params.toString()}`);
+  },
   createUndangan: (data: FormData) => axios.post(BASE_URL, data, {
     headers: { 'Content-Type': 'multipart/form-data' }
   }),
@@ -41,6 +56,9 @@ export const api = {
     headers: { 'X-Client-Token': token }
   }),
   clientDeleteGuest: (slug: string, guestId: number, token: string) => axios.delete(`${API_URL}/client/undangan/${slug}/guests/${guestId}`, {
+    headers: { 'X-Client-Token': token }
+  }),
+  clientCheckIn: (slug: string, qrToken: string, token: string) => axios.post(`${API_URL}/client/undangan/${slug}/check-in`, { qr_token: qrToken }, {
     headers: { 'X-Client-Token': token }
   }),
 };

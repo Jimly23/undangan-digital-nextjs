@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { useParams } from 'next/navigation';
-import { ArrowLeft, CircleAlert, Volume2, VolumeX, Lightbulb, LightbulbOff, MessageSquare, MessageSquareDashed } from 'lucide-react';
+import { ArrowLeft, CircleAlert, Volume2, VolumeX, Lightbulb, LightbulbOff, MessageSquare, MessageSquareDashed, QrCode } from 'lucide-react';
 import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { api } from '@/api/api';
 import Galeri from '@/src/sections-mahara/Galeri';
@@ -15,6 +15,7 @@ import About from '@/src/sections-mahara/About';
 import Navbar from '@/src/elements-mahara/Navbar';
 import Popup from '@/src/elements-mahara/Popup';
 import MessagesModal from '@/src/elements-mahara/MessageModal';
+import QrPassModal, { type GuestPass } from '@/src/elements-mahara/QrPassModal';
 
 type ActivePage = 'intro' | 'welcome' | 'menu' | 'galeri' | 'rsvp' | 'gift' | 'love-story' | 'date' | 'dresscode' | 'about';
 
@@ -183,6 +184,7 @@ const Page = () => {
   const guestName = decodeURIComponent(rawGuestName);
 
   const [dataUndangan, setDataUndangan] = useState<any>(null);
+  const [guestPass, setGuestPass] = useState<GuestPass | null>(null);
   const [rsvps, setRsvps] = useState<any[]>([]);
   const [currentRsvpIndex, setCurrentRsvpIndex] = useState(0);
 
@@ -199,15 +201,16 @@ const Page = () => {
 
   useEffect(() => {
     if (slug) {
-      api.getUndanganBySlug(slug).then((res: any) => {
+      api.getUndanganBySlug(slug, guestName).then((res: any) => {
         setDataUndangan(res.data?.data || res.data);
+        setGuestPass(res.data?.guest_pass || null);
       }).catch((err: any) => {
         console.error("Gagal get undangan", err);
       });
 
       fetchRsvps();
     }
-  }, [slug, fetchRsvps]);
+  }, [slug, guestName, fetchRsvps]);
 
   useEffect(() => {
     if (rsvps.length > 0) {
@@ -249,6 +252,7 @@ const Page = () => {
   const [isDateOpen, setIsDateOpen] = useState(false);
   const [isDresscodeOpen, setIsDresscodeOpen] = useState(false);
   const [isRsvpOpen, setIsRsvpOpen] = useState(false);
+  const [isQrOpen, setIsQrOpen] = useState(false);
   const [openedFromPopup, setOpenedFromPopup] = useState(false);
 
   const playMusic = useCallback(() => {
@@ -449,6 +453,20 @@ const Page = () => {
               <CircleAlert size={18} style={{ color: warnaBorder }} />
             </div>
           </div>
+          {guestPass && (
+            <div
+              id="guest-qr-pass"
+              onClick={() => { setOpenedFromPopup(false); setIsQrOpen(true); }}
+              className='h-[40px] px-1.5 z-99 rounded-lg border-2 absolute left-16 top-3 flex items-center justify-center cursor-pointer hover:scale-95 transition-transform'
+              style={{ backgroundColor: warnaBg, borderColor: warnaBorder }}
+              title="Buka QR Check-in"
+            >
+              <div className='h-[80%] px-2.5 rounded-xl bg-white border flex items-center justify-center gap-1.5' style={{ borderColor: warnaBorder, color: warnaBorder }}>
+                <QrCode size={15} />
+                <span className='text-[11px] font-bold tracking-wide'>QR</span>
+              </div>
+            </div>
+          )}
           <div
             className='w-[40px] h-[40px] z-99 rounded-lg border-2 absolute right-3 top-3 flex items-center justify-center cursor-pointer hover:scale-95 transition-transform'
             onClick={toggleMusic}
@@ -682,6 +700,13 @@ const Page = () => {
         slug={slug}
         guestName={guestName}
         onRsvpSubmitted={fetchRsvps}
+      />
+      <QrPassModal
+        isOpen={isQrOpen}
+        onClose={() => { setIsQrOpen(false); if (openedFromPopup) setIsModalOpen(true); }}
+        guestPass={guestPass}
+        warnaBg={warnaBg}
+        warnaBorder={warnaBorder}
       />
     </div>
   )
